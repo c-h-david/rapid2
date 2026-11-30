@@ -9,6 +9,47 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [2.0.0b6] - 2026-12-02
+
+### Added
+
+- **USGS Downloader (`pull.usgs`)**: Added a utility to query the USGS Water
+  Data JSON API for approved daily discharge observations and export them to a
+  RAPID-compatible `Qob` NetCDF file.
+- **Warm Initialization (`prep.warminit`)**: Added a preprocessor that computes
+  steady-state initial discharge (`Q00`) via lumped routing of long-term
+  average external inflows.
+- **Error Population (`prep.error`)**: Added an in-place utility to populate
+  `Qext_sdv` or `Qout_sdv` error standard deviation fields as a scaled
+  proportion of mean flow magnitude.
+- **Kalman Diagnostics (`base.chck_Kal`)**: Added pre-flight data assimilation
+  checks evaluating the Old Water Index, innovation matrix condition number,
+  amplification ratio, and closed-loop spectral radius.
+- **Performance Metrics (`base.read_sts_vec`)**: Added a base utility to
+  compute hydrograph goodness-of-fit and error statistics (Bias, STDE, RMSE,
+  Corr, NSE, MKGE).
+
+### Changed
+
+- **Hydrograph Annotations (`eval.graph`)**: Updated SVG hydrograph plots to
+  compute and display goodness-of-fit metrics (Bias, STDE, RMSE, Corr, NSE,
+  MKGE) directly on each station figure.
+- **GLDAS-2 Downloader (`pull.gldas2`)**: Added support for annual (`YYYY`)
+  downloads alongside monthly (`YYYY-MM`), shifted temporal bounds to align
+  with 3-hour accumulation windows, and converted depth to rate iteratively to
+  conserve memory.
+- **Core Routing & DA (`core.run`)**: Integrated `chck_Kal` pre-flight checks,
+  propagated `Qout_sdv` discharge errors at active gauge locations, and added a
+  physical-bounds guard against extreme inflow corrections.
+- **Memory & Numerical Guards**: Refactored `prep.ltir` to average NetCDF
+  variables iteratively, chunked `calc_GCt_vec` to reduce temporary array
+  memory, added in-place math and symmetry checks to `make_dQe_mat`, and added
+  NaN/Inf guards to `make_SAe_mat`.
+- **Nomenclature Rules**: Expanded `NOMENCLATURE.md` with station metadata
+  (`cod`, `qlf`), statistics (`sts`, `rms`, `cor`, `nse`, `kge`), chunking
+  (`chn`), cross-covariance operators (`deS`, `d0S`), and HTTP request
+  exemptions.
+
 ## [2.0.0b5] - 2026-10-21
 
 ### Added
