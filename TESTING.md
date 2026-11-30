@@ -152,6 +152,15 @@ rapid2 eval cmpncf \
   -atl 1e-10
 ```
 
+### Cleanup of temporary test files
+
+Because rapid2 skips execution if output files already exist, remove the
+temporary test files before re-running the suite:
+
+```bash
+rm -f */*/*tst*
+```
+
 [LOC_SNDBOX]: SANDBOX.md
 [LOC_CFG_MD]: .pymarkdown.yml
 [LOC_CFG_YM]: .yamllint.yml
