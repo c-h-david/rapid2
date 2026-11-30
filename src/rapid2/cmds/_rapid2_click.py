@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+# *****************************************************************************
+# _rapid2.py
+# *****************************************************************************
+
+# Author:
+# Cedric H. David, 2026-2026
+
+
+# *****************************************************************************
+# Import Python modules
+# *****************************************************************************
+import sys
+
+import click
+
+from rapid2 import __version__, prep
+
+
+# *****************************************************************************
+# Main
+# *****************************************************************************
+def main() -> None:
+    try:
+        grp_root()
+    except FileExistsError as e:
+        print(f"WARNING - {e}. Skipping.")
+        sys.exit(0)
+    except (IOError, ValueError, KeyError) as e:
+        print(f"ERROR - {e}", file=sys.stderr)
+        sys.exit(1)
+
+
+# *****************************************************************************
+# Shared CLI Options
+# *****************************************************************************
+opt_Qex = click.Option(
+    ["-Qex", "--external_inflow", "Qex_ncf"],
+    type=click.Path(),
+    required=True,
+)
+opt_Q00 = click.Option(
+    ["-Q00", "--initial_outflow", "Q00_ncf"],
+    type=click.Path(),
+    required=True,
+)
+opt_Qou = click.Option(
+    ["-Qou", "--outflow", "Qou_ncf"],
+    type=click.Path(),
+    required=True,
+)
+opt_Qfi = click.Option(
+    ["-Qfi", "--final_outflow", "Qfi_ncf"],
+    type=click.Path(),
+    required=True,
+)
+opt_con = click.Option(
+    ["-con", "--connectivity", "con_pqt"],
+    type=click.Path(),
+    required=True,
+)
+opt_kpr = click.Option(
+    ["-kpr", "--k_parameter", "kpr_pqt"],
+    type=click.Path(),
+    required=True,
+)
+opt_xpr = click.Option(
+    ["-xpr", "--x_parameter", "xpr_pqt"],
+    type=click.Path(),
+    required=True,
+)
+opt_bas = click.Option(
+    ["-bas", "--basin", "bas_pqt"],
+    type=click.Path(),
+    required=True,
+)
+
+
+# *****************************************************************************
+# rapid2 prep
+# *****************************************************************************
+grp_prep = click.Group(name="prep", help="Data preparation commands")
+
+# -----------------------------------------------------------------------------
+# rapid2 prep coldinit
+# -----------------------------------------------------------------------------
+grp_prep.add_command(
+    click.Command(
+        "coldinit",
+        callback=prep.coldinit,
+        params=[opt_Qex, opt_Q00],
+        help="Generate cold-start states",
+    )
+)
+
+# -----------------------------------------------------------------------------
+# rapid2 prep warminit
+# -----------------------------------------------------------------------------
+grp_prep.add_command(
+    click.Command(
+        "warminit",
+        callback=prep.warminit,
+        params=[opt_Qex, opt_con, opt_bas, opt_Q00],
+        help="Generate warm-start states",
+    )
+)
+
+
+# *****************************************************************************
+# CLI Hierarchy
+# *****************************************************************************
+grp_root = click.Group(
+    name="rapid2",
+    help="RAPID2 Unified Command Line Interface",
+)
+click.version_option(__version__, prog_name="rapid2")(grp_root)
+
+grp_root.add_command(grp_prep)
+
+
+# *****************************************************************************
+# If executed as a script
+# *****************************************************************************
+if __name__ == "__main__":
+    main()
+
+
+# *****************************************************************************
+# End
+# *****************************************************************************
