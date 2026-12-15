@@ -110,11 +110,22 @@ opt_scl = click.Option(
     type=click.Path(),
     required=True,
 )
+opt_std = click.Option(
+    ["-std", "--standard", "std_ncf"],
+    type=click.Path(),
+    required=True,
+)
 opt_dtO = click.Option(
     ["-dtO", "--time_step", "IS_dtO"],
     type=np.int32,
     required=True,
 )
+opt_frc = click.Option(
+    ["-frc", "--fraction", "ZS_frc"],
+    type=np.float64,
+    required=True,
+)
+
 
 # *****************************************************************************
 # rapid2 prep
@@ -178,6 +189,18 @@ grp_prep.add_command(
         callback=prep.sample,
         params=[opt_Qou, opt_obs, opt_dtO, opt_Qme],
         help="Align NetCDF data to gauges",
+    )
+)
+
+# -----------------------------------------------------------------------------
+# rapid2 prep error
+# -----------------------------------------------------------------------------
+grp_prep.add_command(
+    click.Command(
+        "error",
+        callback=prep.error,
+        params=[opt_std, opt_frc],
+        help="Populate error standard deviation",
     )
 )
 

@@ -20,7 +20,7 @@ from tqdm import tqdm
 # *****************************************************************************
 def error(
     std_ncf: str,
-    ZS_scl: np.float64,
+    ZS_frc: np.float64,
 ) -> None:
     """Populate the standard deviation of error field in a NetCDF file.
 
@@ -33,7 +33,7 @@ def error(
     ----------
     std_ncf : str
         Path to the input and output NetCDF file to modify in place.
-    ZS_scl : np.float64
+    ZS_frc : np.float64
         The scalar proportion used to multiply the mean magnitude.
 
     Returns
@@ -43,8 +43,8 @@ def error(
     Examples
     --------
     >>> std_ncf = "output/Sandbox/Qou_Sandbox_19700101_19700110_tst.nc4"
-    >>> ZS_scl = np.float64(0.15)
-    >>> error(std_ncf, ZS_scl)  # doctest: +SKIP
+    >>> ZS_frc = np.float64(0.15)
+    >>> error(std_ncf, ZS_frc)  # doctest: +SKIP
     """
 
     # -------------------------------------------------------------------------
@@ -84,7 +84,7 @@ def error(
 
     ZV_val_avg = ZV_val_avg / IS_tim_all
 
-    f.variables[YS_sdv][:] = ZV_val_avg * ZS_scl
+    f.variables[YS_sdv][:] = ZV_val_avg * ZS_frc
 
     # -------------------------------------------------------------------------
     # Close file

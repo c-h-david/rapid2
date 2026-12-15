@@ -78,6 +78,7 @@ to accommodate external API terminology.
 | `lkm`| Length             | Linear distance or length (km).                 |
 | `skm`| Contributing area  | Area of the contributing catchment (km^2).      |
 | `scl`| Scaling factor     | Multiplier for scaling or unit conversion (-).  |
+| `frc`| Fraction           | Dimensionless proportion of a quantity (-).     |
 | `rsf`| Surface runoff     | Flow of water over the land surface (kg/m^2/s). |
 | `rsb`| Subsurface runoff  | Flow of water within the subsurface (kg/m^2/s). |
 | `run`| Total runoff       | Total surface and subsurface runoff (kg/m^2/s). |
