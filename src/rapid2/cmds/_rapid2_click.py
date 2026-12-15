@@ -171,6 +171,18 @@ opt_max = click.Option(
     type=float,
     required=True,
 )
+opt_rtl = click.Option(
+    ["-rtl", "--relative_tolerance", "ZS_rtl"],
+    type=np.float64,
+    default=0.0,
+    required=False,
+)
+opt_atl = click.Option(
+    ["-atl", "--absolute_tolerance", "ZS_atl"],
+    type=np.float64,
+    default=0.0,
+    required=False,
+)
 
 
 # *****************************************************************************
@@ -301,6 +313,18 @@ grp_eval.add_command(
         callback=eval.graph,
         params=[opt_Qob, opt_Qme, opt_max, opt_hyd],
         help="Generate SVG hydrographs",
+    )
+)
+
+# -----------------------------------------------------------------------------
+# rapid2 eval cmpncf
+# -----------------------------------------------------------------------------
+grp_eval.add_command(
+    click.Command(
+        "cmpncf",
+        callback=eval.cmpncf,
+        params=[opt_prv, opt_now, opt_rtl, opt_atl],
+        help="Compare NetCDF files",
     )
 )
 
