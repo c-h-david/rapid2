@@ -54,6 +54,11 @@ opt_Qfi = click.Option(
     type=click.Path(),
     required=True,
 )
+opt_Qob = click.Option(
+    ["-Qob", "--observations", "Qob_ncf"],
+    type=click.Path(),
+    required=True,
+)
 opt_con = click.Option(
     ["-con", "--connectivity", "con_pqt"],
     type=click.Path(),
@@ -74,7 +79,26 @@ opt_bas = click.Option(
     type=click.Path(),
     required=True,
 )
-
+opt_crd = click.Option(
+    ["-crd", "--coordinates", "crd_pqt"],
+    type=click.Path(),
+    required=True,
+)
+opt_cpl = click.Option(
+    ["-cpl", "--coupling", "cpl_pqt"],
+    type=click.Path(),
+    required=True,
+)
+opt_lsm = click.Option(
+    ["-lsm", "--land_surface_model", "lsm_ncf"],
+    type=click.Path(),
+    required=True,
+)
+opt_scl = click.Option(
+    ["-scl", "--scalar", "scl_pqt"],
+    type=click.Path(),
+    required=True,
+)
 
 # *****************************************************************************
 # rapid2 prep
@@ -105,6 +129,29 @@ grp_prep.add_command(
     )
 )
 
+# -----------------------------------------------------------------------------
+# rapid2 prep couple
+# -----------------------------------------------------------------------------
+grp_prep.add_command(
+    click.Command(
+        "couple",
+        callback=prep.couple,
+        params=[opt_lsm, opt_con, opt_crd, opt_cpl, opt_Qex],
+        help="Map LSM grids to river networks",
+    )
+)
+
+# -----------------------------------------------------------------------------
+# rapid2 prep ltir
+# -----------------------------------------------------------------------------
+grp_prep.add_command(
+    click.Command(
+        "ltir",
+        callback=prep.ltir,
+        params=[opt_con, opt_bas, opt_Qex, opt_Qob, opt_scl],
+        help="Compute LTIR scalars",
+    )
+)
 
 # *****************************************************************************
 # CLI Hierarchy
