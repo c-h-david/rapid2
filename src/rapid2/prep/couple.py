@@ -10,6 +10,8 @@
 # *****************************************************************************
 # Import Python modules
 # *****************************************************************************
+import os
+
 import netCDF4
 import numpy as np
 from tqdm import tqdm
@@ -66,6 +68,12 @@ def couple(
     >>> couple(lsm_ncf, con_pqt, crd_pqt, cpl_pqt, Qex_ncf)  # doctest: +SKIP
     # TODO: Replace +SKIP & add cmpncf assertions once legacy references exist
     """
+
+    # -------------------------------------------------------------------------
+    # Overwrite protection
+    # -------------------------------------------------------------------------
+    if os.path.exists(Qex_ncf):
+        raise FileExistsError(f"File already exists: {Qex_ncf}")
 
     # -------------------------------------------------------------------------
     # Read connectivity file

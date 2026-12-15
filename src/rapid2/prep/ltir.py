@@ -10,6 +10,8 @@
 # *****************************************************************************
 # Import Python modules
 # *****************************************************************************
+import os
+
 import netCDF4
 import numpy as np
 import pyarrow as pa
@@ -75,6 +77,12 @@ def ltir(
     >>> import os
     >>> os.remove(scl_pqt)
     """
+
+    # -------------------------------------------------------------------------
+    # Overwrite protection
+    # -------------------------------------------------------------------------
+    if os.path.exists(scl_pqt):
+        raise FileExistsError(f"File already exists: {scl_pqt}")
 
     # -------------------------------------------------------------------------
     # River network

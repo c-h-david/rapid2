@@ -10,6 +10,8 @@
 # *****************************************************************************
 # Import Python modules
 # *****************************************************************************
+import os
+
 import netCDF4
 import numpy as np
 from tqdm import tqdm
@@ -65,6 +67,12 @@ def sample(
     >>> import os
     >>> os.remove(Qme_ncf)
     """
+
+    # -------------------------------------------------------------------------
+    # Overwrite protection
+    # -------------------------------------------------------------------------
+    if os.path.exists(Qme_ncf):
+        raise FileExistsError(f"File already exists: {Qme_ncf}")
 
     # -------------------------------------------------------------------------
     # Read observational gauge IDs

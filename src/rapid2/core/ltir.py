@@ -10,6 +10,8 @@
 # *****************************************************************************
 # Import Python modules
 # *****************************************************************************
+import os
+
 import netCDF4
 import numpy as np
 import pyarrow.parquet as pq
@@ -54,6 +56,12 @@ def ltir(prv_ncf: str, scl_pqt: str, now_ncf: str) -> None:
     >>> import os
     >>> os.remove(now_ncf)
     """
+
+    # -------------------------------------------------------------------------
+    # Overwrite protection
+    # -------------------------------------------------------------------------
+    if os.path.exists(now_ncf):
+        raise FileExistsError(f"File already exists: {now_ncf}")
 
     # -------------------------------------------------------------------------
     # Validate metadata alignment between files

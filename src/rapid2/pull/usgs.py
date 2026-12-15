@@ -11,6 +11,7 @@
 # Import Python modules
 # *****************************************************************************
 import json
+import os
 import urllib.parse
 import urllib.request
 import warnings
@@ -65,6 +66,12 @@ def usgs(
     >>> usgs(obs_pqt, YS_tim_beg, YS_tim_end, Qob_ncf)  # doctest: +SKIP
     # TODO: Replace +SKIP with test execution once dummy files are mounted.
     """
+
+    # -------------------------------------------------------------------------
+    # Overwrite protection
+    # -------------------------------------------------------------------------
+    if os.path.exists(Qob_ncf):
+        raise FileExistsError(f"File already exists: {Qob_ncf}")
 
     # -------------------------------------------------------------------------
     # Read observation gauge IDs and codes from Parquet
