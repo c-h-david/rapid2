@@ -15,7 +15,7 @@ import sys
 import click
 import numpy as np
 
-from rapid2 import __version__, prep
+from rapid2 import __version__, prep, pull
 
 
 # *****************************************************************************
@@ -125,6 +125,16 @@ opt_scl = click.Option(
 )
 
 # -----------------------------------------------------------------------------
+# Directories
+# -----------------------------------------------------------------------------
+opt_tgt = click.Option(
+    ["-tgt", "--target_directory", "tgt_dir"],
+    type=click.Path(),
+    default=".",
+    required=False,
+)
+
+# -----------------------------------------------------------------------------
 # Scalar values
 # -----------------------------------------------------------------------------
 opt_dtO = click.Option(
@@ -136,6 +146,24 @@ opt_frc = click.Option(
     ["-frc", "--fraction", "ZS_frc"],
     type=np.float64,
     required=True,
+)
+
+
+# *****************************************************************************
+# rapid2 pull
+# *****************************************************************************
+grp_pull = click.Group(name="pull", help="Data download commands")
+
+# -----------------------------------------------------------------------------
+# rapid2 pull sandbox
+# -----------------------------------------------------------------------------
+grp_pull.add_command(
+    click.Command(
+        "sandbox",
+        callback=pull.sandbox,
+        params=[opt_tgt],
+        help="Download Sandbox data",
+    )
 )
 
 
@@ -226,6 +254,7 @@ grp_root = click.Group(
 )
 click.version_option(__version__, prog_name="rapid2")(grp_root)
 
+grp_root.add_command(grp_pull)
 grp_root.add_command(grp_prep)
 
 
