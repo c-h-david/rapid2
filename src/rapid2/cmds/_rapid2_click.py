@@ -35,6 +35,10 @@ def main() -> None:
 # *****************************************************************************
 # Shared CLI Options
 # *****************************************************************************
+
+# -----------------------------------------------------------------------------
+# NetCDF files
+# -----------------------------------------------------------------------------
 opt_Qex = click.Option(
     ["-Qex", "--external_inflow", "Qex_ncf"],
     type=click.Path(),
@@ -65,6 +69,20 @@ opt_Qme = click.Option(
     type=click.Path(),
     required=True,
 )
+opt_lsm = click.Option(
+    ["-lsm", "--land_surface_model", "lsm_ncf"],
+    type=click.Path(),
+    required=True,
+)
+opt_std = click.Option(
+    ["-std", "--standard", "std_ncf"],
+    type=click.Path(),
+    required=True,
+)
+
+# -----------------------------------------------------------------------------
+# Parquet files
+# -----------------------------------------------------------------------------
 opt_con = click.Option(
     ["-con", "--connectivity", "con_pqt"],
     type=click.Path(),
@@ -100,21 +118,15 @@ opt_cpl = click.Option(
     type=click.Path(),
     required=True,
 )
-opt_lsm = click.Option(
-    ["-lsm", "--land_surface_model", "lsm_ncf"],
-    type=click.Path(),
-    required=True,
-)
 opt_scl = click.Option(
     ["-scl", "--scalar", "scl_pqt"],
     type=click.Path(),
     required=True,
 )
-opt_std = click.Option(
-    ["-std", "--standard", "std_ncf"],
-    type=click.Path(),
-    required=True,
-)
+
+# -----------------------------------------------------------------------------
+# Scalar values
+# -----------------------------------------------------------------------------
 opt_dtO = click.Option(
     ["-dtO", "--time_step", "IS_dtO"],
     type=np.int32,
