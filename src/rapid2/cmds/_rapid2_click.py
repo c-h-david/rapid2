@@ -15,7 +15,7 @@ import sys
 import click
 import numpy as np
 
-from rapid2 import __version__, prep, pull
+from rapid2 import __version__, core, eval, prep, pull
 
 
 # *****************************************************************************
@@ -79,6 +79,16 @@ opt_std = click.Option(
     type=click.Path(),
     required=True,
 )
+opt_prv = click.Option(
+    ["-prv", "--previous", "prv_ncf"],
+    type=click.Path(),
+    required=True,
+)
+opt_now = click.Option(
+    ["-now", "--now", "now_ncf"],
+    type=click.Path(),
+    required=True,
+)
 
 # -----------------------------------------------------------------------------
 # Parquet files
@@ -125,6 +135,15 @@ opt_scl = click.Option(
 )
 
 # -----------------------------------------------------------------------------
+# SVG files
+# -----------------------------------------------------------------------------
+opt_hyd = click.Option(
+    ["-hyd", "--hyd_svg", "hyd_svg"],
+    type=click.Path(),
+    required=True,
+)
+
+# -----------------------------------------------------------------------------
 # Directories
 # -----------------------------------------------------------------------------
 opt_tgt = click.Option(
@@ -146,6 +165,29 @@ opt_frc = click.Option(
     ["-frc", "--fraction", "ZS_frc"],
     type=np.float64,
     required=True,
+)
+opt_max = click.Option(
+    ["-max", "--maximum", "ZS_Qou_max"],
+    type=float,
+    required=True,
+)
+
+
+# *****************************************************************************
+# rapid2 core
+# *****************************************************************************
+grp_core = click.Group(name="core", help="Core routing and correction")
+
+# -----------------------------------------------------------------------------
+# rapid2 core ltir
+# -----------------------------------------------------------------------------
+grp_core.add_command(
+    click.Command(
+        "ltir",
+        callback=core.ltir,
+        params=[opt_prv, opt_scl, opt_now],
+        help="Apply inflow bias correction",
+    )
 )
 
 
@@ -246,6 +288,24 @@ grp_prep.add_command(
 
 
 # *****************************************************************************
+# rapid2 eval
+# *****************************************************************************
+grp_eval = click.Group(name="eval", help="Evaluation and plotting commands")
+
+# -----------------------------------------------------------------------------
+# rapid2 eval graph
+# -----------------------------------------------------------------------------
+grp_eval.add_command(
+    click.Command(
+        "graph",
+        callback=eval.graph,
+        params=[opt_Qob, opt_Qme, opt_max, opt_hyd],
+        help="Generate SVG hydrographs",
+    )
+)
+
+
+# *****************************************************************************
 # CLI Hierarchy
 # *****************************************************************************
 grp_root = click.Group(
@@ -254,8 +314,10 @@ grp_root = click.Group(
 )
 click.version_option(__version__, prog_name="rapid2")(grp_root)
 
+grp_root.add_command(grp_core)
 grp_root.add_command(grp_pull)
 grp_root.add_command(grp_prep)
+grp_root.add_command(grp_eval)
 
 
 # *****************************************************************************
