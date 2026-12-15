@@ -13,6 +13,7 @@
 import sys
 
 import click
+import numpy as np
 
 from rapid2 import __version__, prep
 
@@ -59,6 +60,11 @@ opt_Qob = click.Option(
     type=click.Path(),
     required=True,
 )
+opt_Qme = click.Option(
+    ["-Qme", "--model_equivalent", "Qme_ncf"],
+    type=click.Path(),
+    required=True,
+)
 opt_con = click.Option(
     ["-con", "--connectivity", "con_pqt"],
     type=click.Path(),
@@ -76,6 +82,11 @@ opt_xpr = click.Option(
 )
 opt_bas = click.Option(
     ["-bas", "--basin", "bas_pqt"],
+    type=click.Path(),
+    required=True,
+)
+opt_obs = click.Option(
+    ["-obs", "--observations", "obs_pqt"],
     type=click.Path(),
     required=True,
 )
@@ -97,6 +108,11 @@ opt_lsm = click.Option(
 opt_scl = click.Option(
     ["-scl", "--scalar", "scl_pqt"],
     type=click.Path(),
+    required=True,
+)
+opt_dtO = click.Option(
+    ["-dtO", "--time_step", "IS_dtO"],
+    type=np.int32,
     required=True,
 )
 
@@ -152,6 +168,19 @@ grp_prep.add_command(
         help="Compute LTIR scalars",
     )
 )
+
+# -----------------------------------------------------------------------------
+# rapid2 prep sample
+# -----------------------------------------------------------------------------
+grp_prep.add_command(
+    click.Command(
+        "sample",
+        callback=prep.sample,
+        params=[opt_Qou, opt_obs, opt_dtO, opt_Qme],
+        help="Align NetCDF data to gauges",
+    )
+)
+
 
 # *****************************************************************************
 # CLI Hierarchy
