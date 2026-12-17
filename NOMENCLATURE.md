@@ -146,6 +146,7 @@ to accommodate external API terminology.
 | `now`| Current value      | Current state of a dynamic variable.            |
 | `avg`| Average value      | Time-averaged dynamic variable.                 |
 | `tmp`| Temporary value    | Non-persistent, for computation or validation.  |
+| `iso`| ISO-8601 format    | Standard ISO-8601 date or interval string.      |
 
 #### Bounds and Extremes
 
@@ -153,6 +154,14 @@ to accommodate external API terminology.
 | ---- | ------------------ | ----------------------------------------------- |
 | `max`| Maximum value      | Maximum bound or peak of a variable.            |
 | `min`| Minimum value      | Minimum bound or floor of a variable.           |
+
+#### Dates and Intervals
+
+| Code | Meaning            | Notes                                           |
+| ---- | ------------------ | ----------------------------------------------- |
+| `iso`| ISO-8601 format    | Standard ISO-8601 date or interval string.      |
+| `beg`| Beginning          | Start of a date range, interval, or time slice. |
+| `end`| Ending             | End of a date range, interval, or time slice.   |
 
 #### Origins and Timescales
 
