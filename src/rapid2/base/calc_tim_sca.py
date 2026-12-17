@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # *****************************************************************************
-# make_tim_sca.py
+# calc_tim_sca.py
 # *****************************************************************************
 
 # Author:
@@ -17,7 +17,7 @@ from datetime import datetime
 # *****************************************************************************
 # Parse ISO-8601 time interval into start and end dates
 # *****************************************************************************
-def make_tim_sca(YS_tim_iso: str) -> tuple[str, str]:
+def calc_tim_sca(YS_tim_iso: str) -> tuple[str, str]:
     """Parse an ISO-8601 time string into inclusive start and end dates.
 
     Accepts a year ('YYYY'), a month ('YYYY-MM'), or an explicit date interval
@@ -38,13 +38,13 @@ def make_tim_sca(YS_tim_iso: str) -> tuple[str, str]:
 
     Examples
     --------
-    >>> make_tim_sca("2023")
+    >>> calc_tim_sca("2023")
     ('2023-01-01', '2023-12-31')
-    >>> make_tim_sca("2024-02")
+    >>> calc_tim_sca("2024-02")
     ('2024-02-01', '2024-02-29')
-    >>> make_tim_sca("2023-05-01/2023-05-10")
+    >>> calc_tim_sca("2023-05-01/2023-05-10")
     ('2023-05-01', '2023-05-10')
-    >>> make_tim_sca("2023-13")  # doctest: +NORMALIZE_WHITESPACE
+    >>> calc_tim_sca("2023-13")  # doctest: +NORMALIZE_WHITESPACE
     Traceback (most recent call last):
     ValueError: Invalid time format: 2023-13.
     Use YYYY, YYYY-MM, or YYYY-MM-DD/YYYY-MM-DD
