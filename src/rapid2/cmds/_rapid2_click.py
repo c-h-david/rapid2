@@ -15,7 +15,7 @@ import sys
 import click
 import numpy as np
 
-from rapid2 import __version__, core, eval, prep, pull
+from rapid2 import __version__, core, eval, prep, pull, v1v2
 
 
 # *****************************************************************************
@@ -394,6 +394,80 @@ grp_eval.add_command(
 
 
 # *****************************************************************************
+# rapid2 v1v2
+# *****************************************************************************
+grp_v1v2 = click.Group(name="v1v2", help="Legacy RAPID1 migration commands")
+
+# -----------------------------------------------------------------------------
+# rapid2 v1v2 static
+# -----------------------------------------------------------------------------
+opt_con_csv = click.Option(
+    ["-con", "--connectivity", "con_csv"],
+    type=click.Path(),
+    required=True,
+)
+opt_bas_csv = click.Option(
+    ["-bas", "--basin", "bas_csv"],
+    type=click.Path(),
+    required=False,
+)
+opt_kpr_csv = click.Option(
+    ["-kpr", "--k_parameter", "kpr_csv"],
+    type=click.Path(),
+    required=False,
+)
+opt_xpr_csv = click.Option(
+    ["-xpr", "--x_parameter", "xpr_csv"],
+    type=click.Path(),
+    required=False,
+)
+opt_crd_csv = click.Option(
+    ["-crd", "--coordinates", "crd_csv"],
+    type=click.Path(),
+    required=False,
+)
+opt_cpl_csv = click.Option(
+    ["-cpl", "--coupling", "cpl_csv"],
+    type=click.Path(),
+    required=False,
+)
+
+grp_v1v2.add_command(
+    click.Command(
+        "static",
+        callback=v1v2.static,
+        params=[
+            opt_con_csv,
+            opt_bas_csv,
+            opt_kpr_csv,
+            opt_xpr_csv,
+            opt_crd_csv,
+            opt_cpl_csv,
+        ],
+        help="Upgrade RAPID1 CSV to Parquet",
+    )
+)
+
+# -----------------------------------------------------------------------------
+# rapid2 v1v2 inflow
+# -----------------------------------------------------------------------------
+opt_m3r = click.Option(
+    ["-m3r", "--external_volume", "m3r_ncf"],
+    type=click.Path(),
+    required=True,
+)
+
+grp_v1v2.add_command(
+    click.Command(
+        "inflow",
+        callback=v1v2.inflow,
+        params=[opt_m3r, opt_Qex],
+        help="Convert volumes to flow rates",
+    )
+)
+
+
+# *****************************************************************************
 # CLI Hierarchy
 # *****************************************************************************
 grp_root = click.Group(
@@ -406,6 +480,7 @@ grp_root.add_command(grp_core)
 grp_root.add_command(grp_pull)
 grp_root.add_command(grp_prep)
 grp_root.add_command(grp_eval)
+grp_root.add_command(grp_v1v2)
 
 
 # *****************************************************************************
