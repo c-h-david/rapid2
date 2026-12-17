@@ -13,10 +13,13 @@
 import math
 import os
 import warnings
+from datetime import datetime, timedelta
 
 import earthaccess
 import netCDF4
 from tqdm import tqdm
+
+from rapid2.base import calc_tim_sca
 
 
 # *****************************************************************************
@@ -25,7 +28,7 @@ from tqdm import tqdm
 def gldas2(
     YS_phs: str,
     YS_mod: str,
-    YS_tim: str,
+    YS_tim_iso: str,
     lsm_ncf: str,
 ) -> None:
     """Download and preprocess GLDAS-2 land surface model data.
@@ -40,8 +43,8 @@ def gldas2(
         The phase number of GLDAS-2 (e.g., '2.1').
     YS_mod : str
         The land surface model used (e.g., 'VIC').
-    YS_tim : str
-        The target month formatted as 'yyyy-mm'.
+    YS_tim_iso : str
+        Time period formatted as 'YYYY', 'YYYY-MM', or 'YYYY-MM-DD/YYYY-MM-DD'.
     lsm_ncf : str
         Path to the output LSM NetCDF file.
 
@@ -53,9 +56,9 @@ def gldas2(
     --------
     >>> YS_phs = "2.1"
     >>> YS_mod = "VIC"
-    >>> YS_tim = "2010-01"
+    >>> YS_tim_iso = "2010-01"
     >>> lsm_ncf = "input/Tutorial/GLDAS_2.1_VIC_2010-01.nc4"
-    >>> gldas2(YS_phs, YS_mod, YS_tim, lsm_ncf)  # doctest: +SKIP
+    >>> gldas2(YS_phs, YS_mod, YS_tim_iso, lsm_ncf)  # doctest: +SKIP
     # TODO: Replace +SKIP & add chck_lsm() to validate sch, dim, and var.
     """
 
@@ -81,20 +84,12 @@ def gldas2(
 
     # GLDAS file names are stamped at end of a 3-hour accumulation window.
     # We shift the search bounds to align with RAPID2's expected time window.
-    if len(YS_tim) == 4:
-        # If downloading a year
-        YS_beg = f"{YS_tim}-01-01T00:01:00"
-        YS_end = f"{int(YS_tim) + 1}-01-01T00:00:00"
-    elif len(YS_tim) == 7:
-        # If downloading a month
-        YS_yr, YS_mo = YS_tim.split("-")
-        YS_beg = f"{YS_tim}-01T00:01:00"
-        if YS_mo == "12":
-            YS_end = f"{int(YS_yr) + 1}-01-01T00:00:00"
-        else:
-            YS_end = f"{YS_yr}-{int(YS_mo) + 1:02d}-01T00:00:00"
-    else:
-        raise ValueError(f"Invalid time format: {YS_tim}. Use YYYY or YYYY-MM")
+    YS_tim_beg, YS_tim_end = calc_tim_sca(YS_tim_iso)
+    YS_beg = f"{YS_tim_beg}T00:01:00"
+    YS_nxt = (
+        datetime.strptime(YS_tim_end, "%Y-%m-%d") + timedelta(days=1)
+    ).strftime("%Y-%m-%d")
+    YS_end = f"{YS_nxt}T00:00:00"
 
     AV_rem = earthaccess.search_data(
         short_name=YS_nam,

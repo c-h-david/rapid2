@@ -23,7 +23,7 @@ import numpy as np
 import pyarrow.parquet as pq
 from tqdm import tqdm
 
-from rapid2.base import prep_Qou_ncf
+from rapid2.base import calc_tim_sca, prep_Qou_ncf
 
 
 # *****************************************************************************
@@ -31,8 +31,7 @@ from rapid2.base import prep_Qou_ncf
 # *****************************************************************************
 def usgs(
     obs_pqt: str,
-    YS_tim_beg: str,
-    YS_tim_end: str,
+    YS_tim_iso: str,
     Qob_ncf: str,
 ) -> None:
     """Download USGS daily discharge data into a RAPID observations file.
@@ -46,10 +45,8 @@ def usgs(
     ----------
     obs_pqt : str
         Path to the input Parquet file containing 'riv' and 'cod' columns.
-    YS_tim_beg : str
-        The start date for the data retrieval formatted as 'YYYY-MM-DD'.
-    YS_tim_end : str
-        The end date for the data retrieval formatted as 'YYYY-MM-DD'.
+    YS_tim_iso : str
+        Time period formatted as 'YYYY', 'YYYY-MM', or 'YYYY-MM-DD/YYYY-MM-DD'.
     Qob_ncf : str
         Path to the output observations (Qob) NetCDF file.
 
@@ -60,10 +57,9 @@ def usgs(
     Examples
     --------
     >>> obs_pqt = "input/Sandbox/obs_USGS.parquet"
-    >>> YS_tim_beg = "2023-01-01"
-    >>> YS_tim_end = "2023-01-02"
+    >>> YS_tim_iso = "2023-01-01/2023-01-02"
     >>> Qob_ncf = "output/Sandbox/Qob_USGS_20230101_20230110_tst.nc4"
-    >>> usgs(obs_pqt, YS_tim_beg, YS_tim_end, Qob_ncf)  # doctest: +SKIP
+    >>> usgs(obs_pqt, YS_tim_iso, Qob_ncf)  # doctest: +SKIP
     # TODO: Replace +SKIP with test execution once dummy files are mounted.
     """
 
@@ -88,6 +84,8 @@ def usgs(
     # -------------------------------------------------------------------------
     # Generate continuous daily time vectors
     # -------------------------------------------------------------------------
+    YS_tim_beg, YS_tim_end = calc_tim_sca(YS_tim_iso)
+
     # Compute beginning epoch time
     IS_beg = int(
         datetime.strptime(YS_tim_beg, "%Y-%m-%d")
