@@ -79,16 +79,6 @@ opt_std = click.Option(
     type=click.Path(),
     required=True,
 )
-opt_prv = click.Option(
-    ["-prv", "--previous", "prv_ncf"],
-    type=click.Path(),
-    required=True,
-)
-opt_now = click.Option(
-    ["-now", "--now", "now_ncf"],
-    type=click.Path(),
-    required=True,
-)
 
 # -----------------------------------------------------------------------------
 # Parquet files
@@ -133,6 +123,26 @@ opt_scl = click.Option(
     type=click.Path(),
     required=True,
 )
+
+# -----------------------------------------------------------------------------
+# Placeholder files
+# -----------------------------------------------------------------------------
+opt_prv = {
+    fmt: click.Option(
+        ["-prv", "--previous", f"prv_{fmt}"],
+        type=click.Path(),
+        required=True,
+    )
+    for fmt in ("ncf", "pqt")
+}
+opt_now = {
+    fmt: click.Option(
+        ["-now", "--now", f"now_{fmt}"],
+        type=click.Path(),
+        required=True,
+    )
+    for fmt in ("ncf", "pqt")
+}
 
 # -----------------------------------------------------------------------------
 # SVG files
@@ -197,7 +207,7 @@ grp_core.add_command(
     click.Command(
         "ltir",
         callback=core.ltir,
-        params=[opt_prv, opt_scl, opt_now],
+        params=[opt_prv["ncf"], opt_scl, opt_now["ncf"]],
         help="Apply inflow bias correction",
     )
 )
@@ -323,7 +333,7 @@ grp_eval.add_command(
     click.Command(
         "cmpncf",
         callback=eval.cmpncf,
-        params=[opt_prv, opt_now, opt_rtl, opt_atl],
+        params=[opt_prv["ncf"], opt_now["ncf"], opt_rtl, opt_atl],
         help="Compare NetCDF files",
     )
 )
