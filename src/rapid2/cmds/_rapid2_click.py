@@ -104,7 +104,7 @@ opt_bas = click.Option(
     required=True,
 )
 opt_obs = click.Option(
-    ["-obs", "--observations", "obs_pqt"],
+    ["-obs", "--observed_reaches", "obs_pqt"],
     type=click.Path(),
     required=True,
 )
@@ -193,6 +193,13 @@ opt_atl = click.Option(
     default=0.0,
     required=False,
 )
+opt_tim = click.Option(
+    ["-tim", "--time", "YS_tim_iso"],
+    type=str,
+    metavar="ISO_TIME",
+    required=True,
+    help="Time period as YYYY, YYYY-MM, or YYYY-MM-DD/YYYY-MM-DD.",
+)
 
 
 # *****************************************************************************
@@ -227,6 +234,41 @@ grp_pull.add_command(
         callback=pull.sandbox,
         params=[opt_tgt],
         help="Download Sandbox data",
+    )
+)
+
+# -----------------------------------------------------------------------------
+# rapid2 pull gldas2
+# -----------------------------------------------------------------------------
+opt_phs = click.Option(
+    ["-phs", "--phase", "YS_phs"],
+    type=str,
+    required=True,
+)
+opt_mod = click.Option(
+    ["-mod", "--model", "YS_mod"],
+    type=str,
+    required=True,
+)
+
+grp_pull.add_command(
+    click.Command(
+        "gldas2",
+        callback=pull.gldas2,
+        params=[opt_phs, opt_mod, opt_tim, opt_lsm],
+        help="Download raw GLDAS2 data",
+    )
+)
+
+# -----------------------------------------------------------------------------
+# rapid2 pull usgs
+# -----------------------------------------------------------------------------
+grp_pull.add_command(
+    click.Command(
+        "usgs",
+        callback=pull.usgs,
+        params=[opt_obs, opt_tim, opt_Qob],
+        help="Download USGS daily discharge data",
     )
 )
 
@@ -335,6 +377,18 @@ grp_eval.add_command(
         callback=eval.cmpncf,
         params=[opt_prv["ncf"], opt_now["ncf"], opt_rtl, opt_atl],
         help="Compare NetCDF files",
+    )
+)
+
+# -----------------------------------------------------------------------------
+# rapid2 eval cmppqt
+# -----------------------------------------------------------------------------
+grp_eval.add_command(
+    click.Command(
+        "cmppqt",
+        callback=eval.cmppqt,
+        params=[opt_prv["pqt"], opt_now["pqt"], opt_rtl, opt_atl],
+        help="Compare Parquet files",
     )
 )
 
