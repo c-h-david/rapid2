@@ -20,6 +20,7 @@ from rapid2.base.calc_Kal_mat import calc_Kal_mat
 from rapid2.base.calc_MBy_sca import calc_MBy_sca
 from rapid2.base.calc_Nmn_mat import calc_Nmn_mat
 from rapid2.base.calc_scl_vec import calc_scl_vec
+from rapid2.base.calc_tim_sca import calc_tim_sca
 from rapid2.base.chck_bas import chck_bas
 from rapid2.base.chck_cpl import chck_cpl
 from rapid2.base.chck_Kal import chck_Kal
@@ -57,6 +58,7 @@ __all__ = [
     "calc_MBy_sca",
     "calc_Nmn_mat",
     "calc_scl_vec",
+    "calc_tim_sca",
     "chck_bas",
     "chck_cpl",
     "chck_Kal",
