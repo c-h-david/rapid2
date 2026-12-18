@@ -43,41 +43,49 @@ opt_Qex = click.Option(
     ["-Qex", "--external_inflow", "Qex_ncf"],
     type=click.Path(),
     required=True,
+    help="External inflow (Qex) NetCDF file.",
 )
 opt_Q00 = click.Option(
     ["-Q00", "--initial_outflow", "Q00_ncf"],
     type=click.Path(),
     required=True,
+    help="Initial discharge (Q00) NetCDF file.",
 )
 opt_Qou = click.Option(
     ["-Qou", "--outflow", "Qou_ncf"],
     type=click.Path(),
     required=True,
+    help="Outflow discharge (Qou) NetCDF file.",
 )
 opt_Qfi = click.Option(
     ["-Qfi", "--final_outflow", "Qfi_ncf"],
     type=click.Path(),
     required=True,
+    help="Final discharge state (Qfi) NetCDF file.",
 )
 opt_Qob = click.Option(
     ["-Qob", "--observations", "Qob_ncf"],
     type=click.Path(),
     required=True,
+    help="Observed discharge (Qob) NetCDF file.",
 )
 opt_Qme = click.Option(
     ["-Qme", "--model_equivalent", "Qme_ncf"],
     type=click.Path(),
     required=True,
+    help="Model equivalent (Qme) NetCDF file.",
 )
 opt_lsm = click.Option(
     ["-lsm", "--land_surface_model", "lsm_ncf"],
     type=click.Path(),
     required=True,
+    help="Land Surface Model (LSM) NetCDF file.",
 )
 opt_std = click.Option(
     ["-std", "--standard", "std_ncf"],
     type=click.Path(),
     required=True,
+    help="RAPID NetCDF file to modify in place.",
 )
 
 # -----------------------------------------------------------------------------
@@ -87,41 +95,49 @@ opt_con = click.Option(
     ["-con", "--connectivity", "con_pqt"],
     type=click.Path(),
     required=True,
+    help="Network connectivity Parquet file.",
 )
 opt_kpr = click.Option(
     ["-kpr", "--k_parameter", "kpr_pqt"],
     type=click.Path(),
     required=True,
+    help="Muskingum k parameter Parquet file.",
 )
 opt_xpr = click.Option(
     ["-xpr", "--x_parameter", "xpr_pqt"],
     type=click.Path(),
     required=True,
+    help="Muskingum x parameter Parquet file.",
 )
 opt_bas = click.Option(
     ["-bas", "--basin", "bas_pqt"],
     type=click.Path(),
     required=True,
+    help="Basin subset Parquet file.",
 )
 opt_obs = click.Option(
     ["-obs", "--observed_reaches", "obs_pqt"],
     type=click.Path(),
     required=True,
+    help="Observed river reaches Parquet file.",
 )
 opt_crd = click.Option(
     ["-crd", "--coordinates", "crd_pqt"],
     type=click.Path(),
     required=True,
+    help="Reach coordinates Parquet file.",
 )
 opt_cpl = click.Option(
     ["-cpl", "--coupling", "cpl_pqt"],
     type=click.Path(),
     required=True,
+    help="Land Surface Model coupling Parquet file.",
 )
 opt_scl = click.Option(
     ["-scl", "--scalar", "scl_pqt"],
     type=click.Path(),
     required=True,
+    help="LTIR scaling factors Parquet file.",
 )
 
 # -----------------------------------------------------------------------------
@@ -132,6 +148,7 @@ opt_prv = {
         ["-prv", "--previous", f"prv_{fmt}"],
         type=click.Path(),
         required=True,
+        help="Previous/baseline file.",
     )
     for fmt in ("ncf", "pqt")
 }
@@ -140,6 +157,7 @@ opt_now = {
         ["-now", "--now", f"now_{fmt}"],
         type=click.Path(),
         required=True,
+        help="Current/new file.",
     )
     for fmt in ("ncf", "pqt")
 }
@@ -151,6 +169,7 @@ opt_hyd = click.Option(
     ["-hyd", "--hyd_svg", "hyd_svg"],
     type=click.Path(),
     required=True,
+    help="Output hydrograph SVG file (appends river IDs).",
 )
 
 # -----------------------------------------------------------------------------
@@ -159,8 +178,8 @@ opt_hyd = click.Option(
 opt_tgt = click.Option(
     ["-tgt", "--target_directory", "tgt_dir"],
     type=click.Path(),
-    default=".",
-    required=False,
+    required=True,
+    help="Target directory for downloaded files.",
 )
 
 # -----------------------------------------------------------------------------
@@ -170,28 +189,35 @@ opt_dtO = click.Option(
     ["-dtO", "--time_step", "IS_dtO"],
     type=np.int32,
     required=True,
+    help="Observational time cadence in seconds (e.g., 86400).",
 )
 opt_frc = click.Option(
     ["-frc", "--fraction", "ZS_frc"],
     type=np.float64,
     required=True,
+    help="Scalar proportion of mean flow magnitude.",
 )
 opt_max = click.Option(
     ["-max", "--maximum", "ZS_Qou_max"],
     type=float,
     required=True,
+    help="Maximum y-axis discharge value for plots.",
 )
 opt_rtl = click.Option(
     ["-rtl", "--relative_tolerance", "ZS_rtl"],
     type=np.float64,
     default=0.0,
+    show_default=True,
     required=False,
+    help="Acceptable relative tolerance threshold.",
 )
 opt_atl = click.Option(
     ["-atl", "--absolute_tolerance", "ZS_atl"],
     type=np.float64,
     default=0.0,
+    show_default=True,
     required=False,
+    help="Acceptable absolute tolerance threshold.",
 )
 opt_tim = click.Option(
     ["-tim", "--time", "YS_tim_iso"],
@@ -244,11 +270,13 @@ opt_phs = click.Option(
     ["-phs", "--phase", "YS_phs"],
     type=str,
     required=True,
+    help="GLDAS-2 phase number (e.g., '2.0', '2.1').",
 )
 opt_mod = click.Option(
     ["-mod", "--model", "YS_mod"],
     type=str,
     required=True,
+    help="Land surface model name (e.g., 'CLSM', 'NOAH', 'VIC').",
 )
 
 grp_pull.add_command(
@@ -405,31 +433,37 @@ opt_con_csv = click.Option(
     ["-con", "--connectivity", "con_csv"],
     type=click.Path(),
     required=True,
+    help="Legacy connectivity CSV file.",
 )
 opt_bas_csv = click.Option(
     ["-bas", "--basin", "bas_csv"],
     type=click.Path(),
     required=False,
+    help="Legacy basin CSV file.",
 )
 opt_kpr_csv = click.Option(
     ["-kpr", "--k_parameter", "kpr_csv"],
     type=click.Path(),
     required=False,
+    help="Legacy k parameter CSV file.",
 )
 opt_xpr_csv = click.Option(
     ["-xpr", "--x_parameter", "xpr_csv"],
     type=click.Path(),
     required=False,
+    help="Legacy x parameter CSV file.",
 )
 opt_crd_csv = click.Option(
     ["-crd", "--coordinates", "crd_csv"],
     type=click.Path(),
     required=False,
+    help="Legacy coordinates CSV file.",
 )
 opt_cpl_csv = click.Option(
     ["-cpl", "--coupling", "cpl_csv"],
     type=click.Path(),
     required=False,
+    help="Legacy coupling CSV file.",
 )
 
 grp_v1v2.add_command(
@@ -455,6 +489,7 @@ opt_m3r = click.Option(
     ["-m3r", "--external_volume", "m3r_ncf"],
     type=click.Path(),
     required=True,
+    help="Legacy external inflow volume (m3_riv) NetCDF file.",
 )
 
 grp_v1v2.add_command(
