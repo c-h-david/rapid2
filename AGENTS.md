@@ -27,8 +27,8 @@ memory.
 - [`STYLE.md`][LOC__STYLE] — the file-structure and formatting standard for CLI
   scripts, base functions, and markdown files (including link styles and line
   limits).
-- [`src/rapid2/cmds/_rapid2.py`][LOC_RAPID2] — the canonical script to mirror;
-  for a small read-and-report tool, [`_zeroqinit.py`][LOC_ZEROQI] is lighter.
+- [`src/rapid2/cmds/_rapid2.py`][LOC_RAPID2] — the unified Click CLI
+  dispatcher.
 
 ## Program structure
 
@@ -36,9 +36,10 @@ Code style and CI are defined by the sources above. The one convention worth
 stating up front is program structure, because a coding assistant rarely infers
 it correctly:
 
-- New CLI tools go under `src/rapid2/cmds/` as `_<tool>.py`, follow the
-  skeleton in [`STYLE.md`][LOC__STYLE], and mirror `_rapid2.py`.
-- Register each new CLI under `[project.scripts]` in `pyproject.toml`.
+- New CLI commands are registered in the unified Click dispatcher
+  ([`src/rapid2/cmds/_rapid2.py`][LOC_RAPID2]), following the pattern in
+  [`STYLE.md`][LOC__STYLE] and reusing shared `click.Option` definitions where
+  applicable.
 - New base functions go under `src/rapid2/base/` as `<function>.py`, follow the
   function naming conventions in [`NOMENCLATURE.md`][LOC_NOMENC] and skeleton
   in [`STYLE.md`][LOC__STYLE], and mirror `read_con_vec.py`.
@@ -50,7 +51,7 @@ it correctly:
 ## Running locally
 
 Install the package editable so your working tree shadows any installed copy
-(`pip install -e ".[dev]"`), then call tools by their registered console name.
+(`pip install -e ".[dev]"`), then invoke commands via `rapid2`.
 
 ## Pre-PR checklist
 
@@ -61,7 +62,7 @@ Before opening a PR:
   `CL.yml`. Runtime tests (doctests, sandbox runs, and comparisons) must also
   pass, as gated by `CI.yml`.
 - Branch off `main` with a descriptive name (`add-foo`, `fix-bar-timeout`).
-- New CLI script? Registered under `[project.scripts]` in `pyproject.toml` (see
+- New CLI command? Added to [`_rapid2.py`][LOC_RAPID2] with `help=` text (see
   [`STYLE.md`][LOC__STYLE]).
 - Names follow [`NOMENCLATURE.md`][LOC_NOMENC].
 - When suggesting commits, strictly use Conventional Commits (*e.g.* `feat:`,
@@ -77,4 +78,3 @@ Before opening a PR:
 [LOC_CIWORK]: .github/workflows/CI.yml
 [LOC__STYLE]: STYLE.md
 [LOC_RAPID2]: src/rapid2/cmds/_rapid2.py
-[LOC_ZEROQI]: src/rapid2/cmds/_zeroqinit.py

@@ -81,7 +81,7 @@ pip install .
 ### Run Instructions
 
 ```bash
-rapid2 run --namelist nml_Sandbox_TR.yml
+rapid2 core run --namelist nml_Sandbox_TR.yml
 ```
 
 ### Usage Examples

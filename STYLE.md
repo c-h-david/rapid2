@@ -8,10 +8,10 @@ and our
 
 ## 1. Command-Line Interface (`cmds/`)
 
-Every command-line tool in `rapid2` lives under `src/rapid2/cmds/` in a file
-named `_<tool>.py` and follows the structure below. Mirror `_rapid2.py`
-exactly: it is the canonical example. For a small read-input and report tool,
-`_zeroqinit.py` is a lighter example to mirror.
+All command-line commands in `rapid2` live in a single unified Click
+dispatcher at `src/rapid2/cmds/_rapid2.py`, registered as the sole `rapid2`
+entry point under `[project.scripts]` in `pyproject.toml`. Do not add
+standalone `_<tool>.py` scripts.
 
 ### Structure Rules
 
@@ -19,32 +19,33 @@ exactly: it is the canonical example. For a small read-input and report tool,
   logic steps (`# ---...`) span exactly 79 characters.
 - **Imports:** Imports form three blocks with one blank line between each:
   standard library, then third-party, then `from rapid2 import ...`.
-- **Execution:** All work happens inside `def main() -> None:`. The module ends
-  with the `if __name__ == "__main__":` guard and a closing `End` banner.
-- **Arguments:** Argument flags use the 3-letter short / descriptive long
-  convention (`-nml` / `--namelist`, `-con` / `--connectivity`). Booleans
-  read off `args` are named `BS_<short-flag-name>`.
-- **Registration:** Add an entry under `[project.scripts]` in
-  `pyproject.toml` so the tool installs as a console command.
-- **Progress:** Any loop processing time-series or large dimensional data
-  must use `tqdm` with a descriptive `desc` argument. This may be delegated
-  to the underlying core Python functions where the actual loop executes.
-- **Error Handling:** Wrap the execution logic in a global `try/except`
-  block (catching `IOError, ValueError, KeyError` or `Exception`) that
-  prints `ERROR - {e}` to `sys.stderr` and calls `sys.exit(1)`. Pre-flight
-  checks (e.g., skipping existing files) must occur *before* the `try` block.
-  *Exception for Batch/Multi-File Tools:* If a tool handles multiple
-  independent or optional target files in a single execution, place the
-  existence checks inside the `try` block at the start of each file's specific
-  logical block. This allows the utility to log a warning, skip the file, and
-  safely proceed with processing subsequent options.
+- **Options:** Define shared `click.Option` objects (`opt_*`) at the top of
+  `_rapid2.py` grouped by type (NetCDF, Parquet, SVG, YAML, directories,
+  scalars) and reuse them across commands. Define command-specific options
+  locally right above the command. Flags use the 3-letter short / descriptive
+  long convention (`-nml` / `--namelist`, `-con` / `--connectivity`), include
+  concise `help=` text matching the function docstrings, and set
+  `show_default=True` on optional flags with defaults.
+- **Groups & Commands:** Organize subcommands into `click.Group` objects
+  (`grp_core`, `grp_pull`, `grp_prep`, `grp_eval`, `grp_v1v2`) and attach
+  each command via `grp_<name>.add_command(click.Command(...))` pointing
+  directly to its underlying library function as `callback`.
+- **Overwrite Protection:** Keep `os.path.exists(...)` checks inside the
+  underlying library functions (`core/`, `prep/`, `pull/`, `eval/`, `v1v2/`),
+  raising `FileExistsError`. The CLI dispatcher catches `FileExistsError`
+  uniformly, prints `WARNING - {e}. Skipping.`, and exits `0`.
+- **Error Handling & Execution:** Wrap the Click invocation inside
+  `def main() -> None:` with a global `try/except` block catching
+  `FileExistsError` (warning + `sys.exit(0)`) and runtime errors (printing
+  `ERROR - {e}` to `sys.stderr` + `sys.exit(1)`). The module ends with the
+  `if __name__ == "__main__":` guard and a closing `End` banner.
 
 ### CLI Skeleton
 
 ```python
 #!/usr/bin/env python3
 # *****************************************************************************
-# _new_tool.py
+# _rapid2.py
 # *****************************************************************************
 
 # Author:
@@ -54,49 +55,60 @@ exactly: it is the canonical example. For a small read-input and report tool,
 # *****************************************************************************
 # Import Python modules
 # *****************************************************************************
-import argparse
 import sys
 
-import netCDF4
-import numpy as np
+import click
 
-from rapid2 import __version__
+from rapid2 import __version__, prep
 
 
 # *****************************************************************************
-# Main
+# Shared CLI Options
 # *****************************************************************************
+opt_con = click.Option(
+    ["-con", "--connectivity", "con_pqt"],
+    type=click.Path(),
+    required=True,
+    help="Network connectivity Parquet file.",
+)
+
+
+# *****************************************************************************
+# rapid2 prep
+# *****************************************************************************
+grp_prep = click.Group("prep", help="Prepare input files for routing")
+
+# -----------------------------------------------------------------------------
+# rapid2 prep example
+# -----------------------------------------------------------------------------
+grp_prep.add_command(
+    click.Command(
+        "example",
+        callback=prep.example,
+        params=[opt_con],
+        help="One sentence summary.",
+    )
+)
+
+
+# *****************************************************************************
+# Main CLI group & entry point
+# *****************************************************************************
+@click.group()
+@click.version_option(version=__version__, prog_name="rapid2")
+def cli() -> None:
+    """RAPID2 command-line interface."""
+
+
+cli.add_command(grp_prep)
+
+
 def main() -> None:
-    # -------------------------------------------------------------------------
-    # Initialize the argument parser
-    # -------------------------------------------------------------------------
-    parser = argparse.ArgumentParser(
-        description="One sentence summary.",
-        epilog="examples:\n  new_tool --foo bar",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    parser.add_argument(
-        "--version", action="version", version=f"rapid2 {__version__}"
-    )
-
-    args = parser.parse_args()
-
-    # -------------------------------------------------------------------------
-    # Skip if file already exists
-    # -------------------------------------------------------------------------
-    # if os.path.exists(out_file):
-    #     print(f"WARNING - File already exists {out_file}. Skipping.")
-    #     sys.exit(0)
-
-    # -------------------------------------------------------------------------
-    # Execute main logic
-    # -------------------------------------------------------------------------
     try:
-        # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-        # Do work
-        # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-        pass
-
+        cli(standalone_mode=False)
+    except FileExistsError as e:
+        print(f"WARNING - {e}. Skipping.")
+        sys.exit(0)
     except (IOError, ValueError, KeyError) as e:
         print(f"ERROR - {e}", file=sys.stderr)
         sys.exit(1)

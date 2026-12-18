@@ -10,12 +10,12 @@ reference for these naming conventions.
 
 ## Enforcement
 
-These guidelines are strictly enforced for the core routing model
-(`_rapid2.py`), the `rapid2` library, and all internal data utilities (e.g.,
-`_cmpncf.py`, `_cpllsm.py`).
+These guidelines are strictly enforced for the `rapid2` library (`base/`,
+`core/`, `eval/`, `prep/`, `pull/`, `v1v2/`) and the unified CLI
+(`cmds/_rapid2.py`).
 
-The download utility (`_dgldas2.py`) is formally exempt from strict checking
-to accommodate external API terminology.
+The GLDAS-2 download utility (`pull/gldas2.py`) is formally exempt from strict
+checking to accommodate external API terminology.
 
 ## Semantic singleton
 
@@ -146,7 +146,6 @@ to accommodate external API terminology.
 | `now`| Current value      | Current state of a dynamic variable.            |
 | `avg`| Average value      | Time-averaged dynamic variable.                 |
 | `tmp`| Temporary value    | Non-persistent, for computation or validation.  |
-| `iso`| ISO-8601 format    | Standard ISO-8601 date or interval string.      |
 
 #### Bounds and Extremes
 
@@ -272,15 +271,13 @@ still obey the `<type><structure1>_` prefix:
   mathematical properties like `nlp` for nilpotent).
 - **Sparse Matrix Idioms:** Standard coordinate arrays used for sparse matrix
   assembly (`row`, `col`, `val`).
-- **CLI Dispatch Idioms:** Standard string variables used exclusively within
-  the command-line dispatcher (e.g., `YS_grp` for group, `YS_cmd` for command).
 
 The following are exempt from strict triplet checking and `<type><structure1>_`
 prefix:
 
-- **Argparse Idioms:** Conventional variables representing standard parsing
-  interfaces (e.g., `args`, `parser`) when used strictly for configuration
-  parsing.
+- **Click CLI Idioms:** Conventional variables representing Click command-line
+  interfaces (e.g., `opt_` prefixes for options, `grp_` prefixes for command
+  groups, and `fmt` for format iterators) when used strictly in `_rapid2.py`.
 - **HTTP Request Idioms:** Conventional variables representing parameters,
   objects, or data handled during web requests (e.g., `payload`, `params`,
   `response`, `data`, `record`, `item`) to maintain standard syntax with HTTP
