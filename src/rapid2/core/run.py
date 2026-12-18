@@ -10,6 +10,8 @@
 # *****************************************************************************
 # Import Python modules
 # *****************************************************************************
+import os
+
 import netCDF4
 import numpy as np
 from tqdm import tqdm
@@ -128,6 +130,15 @@ def run(
     >>> os.remove(Qou_ncf)
     >>> os.remove(Qfi_ncf)
     """
+
+    # -------------------------------------------------------------------------
+    # Overwrite protection
+    # -------------------------------------------------------------------------
+    if os.path.exists(Qou_ncf):
+        raise FileExistsError(f"File already exists: {Qou_ncf}")
+
+    if os.path.exists(Qfi_ncf):
+        raise FileExistsError(f"File already exists: {Qfi_ncf}")
 
     # -------------------------------------------------------------------------
     # River network
