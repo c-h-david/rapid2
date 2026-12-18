@@ -15,7 +15,7 @@ import sys
 import click
 import numpy as np
 
-from rapid2 import __version__, core, eval, prep, pull, v1v2
+from rapid2 import __version__, base, core, eval, prep, pull, v1v2
 
 
 # *****************************************************************************
@@ -173,6 +173,16 @@ opt_hyd = click.Option(
 )
 
 # -----------------------------------------------------------------------------
+# YAML files
+# -----------------------------------------------------------------------------
+opt_nml = click.Option(
+    ["-nml", "--namelist", "nml_yml"],
+    type=click.Path(),
+    required=True,
+    help="YAML configuration namelist file.",
+)
+
+# -----------------------------------------------------------------------------
 # Directories
 # -----------------------------------------------------------------------------
 opt_tgt = click.Option(
@@ -242,6 +252,18 @@ grp_core.add_command(
         callback=core.ltir,
         params=[opt_prv["ncf"], opt_scl, opt_now["ncf"]],
         help="Apply inflow bias correction",
+    )
+)
+
+# -----------------------------------------------------------------------------
+# rapid2 core run
+# -----------------------------------------------------------------------------
+grp_core.add_command(
+    click.Command(
+        "run",
+        callback=lambda nml_yml: core.run(**base.read_nml_tbl(nml_yml)),
+        params=[opt_nml],
+        help="Run the core matrix routing model",
     )
 )
 
