@@ -72,20 +72,6 @@ Repository = "https://github.com/c-h-david/rapid2.git"
 
 [project.scripts]
 rapid2 = "rapid2.cmds._rapid2:main"
-run = "rapid2.cmds._run:main"
-rapid1to2 = "rapid2.cmds._rapid1to2:main"
-dgldas2 = "rapid2.cmds._dgldas2:main"
-m3rivtoqext = "rapid2.cmds._m3rivtoqext:main"
-zeroqinit = "rapid2.cmds._zeroqinit:main"
-sandboxqext = "rapid2.cmds._sandboxqext:main"
-cpllsm = "rapid2.cmds._cpllsm:main"
-cmpncf = "rapid2.cmds._cmpncf:main"
-cmppqt = "rapid2.cmds._cmppqt:main"
-subsampleqout = "rapid2.cmds._subsampleqout:main"
-hydrographs = "rapid2.cmds._hydrographs:main"
-dsandbox = "rapid2.cmds._dsandbox:main"
-ltir_scl = "rapid2.cmds._ltir_scl:main"
-ltir_cor = "rapid2.cmds._ltir_cor:main"
 
 [tool.ruff]
 line-length = 79
